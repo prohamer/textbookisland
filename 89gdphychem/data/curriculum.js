@@ -63,7 +63,9 @@ QuizWorld.defineCurriculum({
         { id: 'pc17', no: '17', title: '電能城', icon: '🔋', color: '#5f9e4a', data: 'data/pc17.js',
           sections: ['17·1 電流的熱效應與電功率', '17·2 家庭用電與安全', '17·3 電池', '17·4 電解與電鍍'] },
         { id: 'pc18', no: '18', title: '電磁城', icon: '🧲', color: '#4c6fb5', data: 'data/pc18.js',
-          sections: ['18·1 磁鐵與磁場', '18·2 電流的磁效應', '18·3 電動機原理', '18·4 電磁感應'] }
+          sections: ['18·1 磁鐵與磁場', '18·2 電流的磁效應', '18·3 電動機原理', '18·4 電磁感應'] },
+        { id: 'pc19', no: '隱藏', title: '科學技能城', icon: '🧭', color: '#6c5ce7', hiddenUntilHalf: true, data: 'data/pc19.js',
+          sections: ['物質的製造與檢驗', '圖表 XY 軸落點判讀', '關係圖斜率與電能電功率', '方程式中的正比與反比', '右手定則與開掌定則'] }
       ]
     }
   ]

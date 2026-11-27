@@ -705,8 +705,13 @@
   }
 
   function MapView({ world, prog, bookId, setBookId, onOpen }) {
-    const book = world.books.find((b) => b.id === bookId) || world.books[0];
-    const all = world.books.flatMap((b) => b.chapters).filter((c) => c.hasData);
+    const reg = world.books.flatMap((b) => b.chapters).filter((c) => c.hasData && !c.hiddenUntilHalf);
+    const regTotal = reg.reduce((a, c) => a + playableSections(c).length, 0);
+    const regDone = reg.reduce((a, c) => a + chapterStatus(c, prog).done, 0);
+    const showHidden = (regTotal > 0 && regDone * 2 >= regTotal) || world.books.flatMap((b) => b.chapters).some((c) => c.hiddenUntilHalf && chapterStatus(c, prog).done > 0);
+    const rawBook = world.books.find((b) => b.id === bookId) || world.books[0];
+    const book = showHidden ? rawBook : { ...rawBook, chapters: rawBook.chapters.filter((c) => !c.hiddenUntilHalf) };
+    const all = world.books.flatMap((b) => b.chapters).filter((c) => c.hasData && (showHidden || !c.hiddenUntilHalf));
     const totalSec = all.reduce((a, c) => a + playableSections(c).length, 0);
     const doneSec = all.reduce((a, c) => a + chapterStatus(c, prog).done, 0);
     const castle = world.theme === 'castle';
@@ -852,7 +857,12 @@
   }
 
   function MissionCert({ world, prog }) {
-    const chs = world.books.flatMap((b) => b.chapters);
+    const reg = world.books.flatMap((b) => b.chapters).filter((c) => c.hasData && !c.hiddenUntilHalf);
+    const regTotal = reg.reduce((a, c) => a + playableSections(c).length, 0);
+    const regDone = reg.reduce((a, c) => a + chapterStatus(c, prog).done, 0);
+    const showHidden = (regTotal > 0 && regDone * 2 >= regTotal) || world.books.flatMap((b) => b.chapters).some((c) => c.hiddenUntilHalf && chapterStatus(c, prog).done > 0);
+    const books = world.books.map((b) => (showHidden ? b : { ...b, chapters: b.chapters.filter((c) => !c.hiddenUntilHalf) }));
+    const chs = books.flatMap((b) => b.chapters);
     const live = chs.filter((c) => c.hasData);
     const doneCh = live.filter((c) => chapterStatus(c, prog).complete).length;
     const totalSec = live.reduce((a, c) => a + playableSections(c).length, 0);
@@ -865,7 +875,7 @@
         <h1>${world.title} ${T.mission}</h1>
         <div className="c-who">${T.player} <b>${who(prog)}</b> ${whoLine(prog)}</div>
       </div>
-      ${world.books.map((b) => html`<div key=${b.id}>
+      ${books.map((b) => html`<div key=${b.id}>
         <h3>${b.title}</h3>
         <div className="badges">${b.chapters.map((c) => { const st = chapterStatus(c, prog); return html`<div key=${c.id}>
           <${Medal} ch=${c} on=${st.complete} size=${84} />
